@@ -1,0 +1,13 @@
+backend/ml/data/raw/*
+backend/ml/data/processed/*
+!backend/ml/data/raw/.gitkeep
+!backend/ml/data/processed/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+backend/ml/data/raw/*
+backend/ml/data/processed/*
+!backend/ml/data/raw/.gitkeep
+!backend/ml/data/processed/.gitkeep
+backend/ml/reports/
+backend/experiments.log
