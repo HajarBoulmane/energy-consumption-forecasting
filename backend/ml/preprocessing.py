@@ -114,3 +114,27 @@ def build_input_window(history_kw, end_timestamp, scaler, window=WINDOW):
     feats = add_time_features(pd.Series(hist, index=idx))
     feats["power"] = scaler.transform(feats[["power"]].values)
     return feats[FEATURES].values.astype("float32")[None, ...], idx[-1]
+
+
+def main():
+    """python -m ml.preprocessing : brut -> horaire propre + résumé du découpage."""
+    print("Chargement de", RAW_PATH)
+    df = load_raw()
+    raw_hourly = df[TARGET].astype(float).resample("h").mean()
+    s = to_hourly(df)
+    HOURLY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    s.to_csv(HOURLY_PATH)
+    print(f"minutes: {len(df)} -> heures: {len(s)}")
+    print(f"heures manquantes avant comblement: {raw_hourly.isna().sum()} ({raw_hourly.isna().mean()*100:.2f} %)")
+    print(f"minutes manquantes: {df[TARGET].isna().sum()} ({df[TARGET].isna().mean()*100:.2f} %)")
+    print(f"heures manquantes après comblement: {s.isna().sum()}")
+    print("Période:", s.index.min(), "->", s.index.max())
+    data, scaler = prepare_datasets(s)
+    for name, (a, b) in data["bounds"].items():
+        print(f"{name:5s}: {s.index[a].date()} -> {s.index[b-1].date()} | X{data[name]['X'].shape} y{data[name]['y'].shape}")
+    print(f"scaler: moyenne={scaler.mean_[0]:.3f} kW, écart-type={scaler.scale_[0]:.3f}")
+    print("Sauvegardé:", HOURLY_PATH)
+
+
+if __name__ == "__main__":
+    main()
